@@ -1,4 +1,4 @@
-package com.example.nutrired.data.repository
+/*package com.example.nutrired.data.repository
 
 import com.example.nutrired.data.model.DonationItem
 import kotlinx.coroutines.flow.Flow
@@ -23,4 +23,20 @@ class DonationRepository {
     companion object {
         val instance: DonationRepository by lazy { DonationRepository() }
     }
+}
+*/
+
+package com.example.nutrired.data.repository
+import com.example.nutrired.data.local.DonationDao
+import com.example.nutrired.data.model.DonationItem
+import kotlinx.coroutines.flow.Flow
+class DonationRepository(private val dao: DonationDao) {
+    fun getLocalDonations(): Flow<List<DonationItem>> = dao.observeAll()
+    suspend fun saveDonationLocally(donation: DonationItem): Boolean {
+        dao.insert(donation)
+        return true
+    }
+    // Para Persona C (sincronización)
+    suspend fun getPendingDonations(): List<DonationItem> = dao.getPending()
+    suspend fun markAsSynced(id: String) = dao.markSynced(id)
 }

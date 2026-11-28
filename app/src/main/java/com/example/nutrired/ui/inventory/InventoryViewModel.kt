@@ -1,9 +1,9 @@
 package com.example.nutrired.ui.inventory
-
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.nutrired.NutriRedApp
 import com.example.nutrired.data.model.DonationItem
-import com.example.nutrired.data.repository.DonationRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -11,9 +11,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 
-class InventoryViewModel(
-    private val repository: DonationRepository = DonationRepository.instance
-) : ViewModel() {
+class InventoryViewModel(application: Application) :
+    AndroidViewModel(application) {
+    private val repository = (application as NutriRedApp).repository
 
     private val _searchQuery = MutableStateFlow("")
     val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()

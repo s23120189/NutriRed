@@ -25,3 +25,7 @@ Thumbs.db
 # Archivos de firma
 *.jks
 *.keystore
+
+# Ignorar archivos comprimidos y archivos .kt sueltos en la raíz
+*.zip
+/*.kt

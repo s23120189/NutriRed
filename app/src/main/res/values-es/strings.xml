@@ -1,0 +1,29 @@
+<resources>
+    <string name="app_name">NutriRed</string>
+    <string name="hint_food_name">Nombre del alimento</string>
+    <string name="label_type">Tipo</string>
+    <string name="label_urgent">Urgente</string>
+    <string name="btn_pick_time">Elegir hora</string>
+    <string name="btn_save">Guardar</string>
+    <string name="hint_quantity">Cantidad</string>
+    <string name="btn_pick_date">Elegir fecha de caducidad</string>
+    <string name="label_no_date">Sin fecha seleccionada</string>
+    <string name="label_time_set">Hora fijada: %1$s</string>
+    <string name="label_perishable">Perecedero</string>
+    <string name="label_non_perishable">No perecedero</string>
+    <string name="btn_ok">Aceptar</string>
+    <string name="btn_cancel">Cancelar</string>
+    <string name="title_local_queue">Cola local (BD sin conexión)</string>
+    <string name="label_type_time">Tipo: %1$s | Hora: %2$s</string>
+    <string name="label_quantity_value">Cantidad: %1$d</string>
+    <string name="label_expires_on">Caduca: %1$s</string>
+    <string name="label_expiring_soon">Caduca en %1$d día(s)</string>
+    <string name="label_expired">Caducado</string>
+    <string name="label_priority_critical">Prioridad: CRÍTICA</string>
+    <string name="label_synced">Sincronizado</string>
+    <string name="label_pending_sync">Pendiente de sincronizar</string>
+    <string name="search_by_name">Buscar por nombre</string>
+    <string name="only_urgent">Solo urgentes</string>
+    <string name="no_donations">No hay donaciones que coincidan</string>
+</resources>
+```[cite: 26]

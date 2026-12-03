@@ -1,153 +1,195 @@
 package com.example.nutrired.ui.donation
 
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.material3.rememberTimePickerState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.nutrired.R
-import com.example.nutrired.data.model.DonationItem
-
+import com.example.nutrired.ui.common.DonationCard
+import com.example.nutrired.ui.common.formatDate
+import java.util.Locale
 
 enum class WindowSizeClass { COMPACT, EXPANDED }
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun RegisterDonationScreen(viewModel: DonationViewModel, windowSize: WindowSizeClass) {
-    val donations by viewModel.uiState.collectAsState()
-    var foodName by remember { mutableStateOf("") }
-    var selectedType by remember { mutableStateOf("Perecedero") }
-    var isUrgent by remember { mutableStateOf(false) }
-    var selectedTime by remember { mutableStateOf("12:00 PM") }
-    Scaffold(
-
-        topBar = { TopAppBar(title = { Text(stringResource(id = R.string.app_name)) }) }
-    ) { innerPadding ->
-
-        // DISEÑO RESPONSIVO: Modifica el Layout según las dimensiones físicas del dispositivo
-        if (windowSize == WindowSizeClass.EXPANDED) {
-            Row(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
-                    .padding(16.dp),
-                horizontalArrangement = Arrangement.spacedBy(24.dp)
-            ) {
-                FormContent(
-                    modifier = Modifier.weight(1f),
-                    foodName = foodName, onNameChange = { foodName = it },
-                    selectedType = selectedType, onTypeChange = { selectedType = it },
-                    isUrgent = isUrgent, onUrgentChange = { isUrgent = it },
-                    selectedTime = selectedTime, onTimeChange = { selectedTime = it },
-                    onSave = {
-                        viewModel.registerDonation(foodName, selectedType, isUrgent, selectedTime)
-                        foodName = ""
-                    }
-                )
-                ListContent(
-                    modifier = Modifier.weight(1f),
-                    donations = donations
-                )
-            }
-        } else {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                FormContent(
-                    modifier = Modifier.fillMaxWidth(),
-                    foodName = foodName, onNameChange = { foodName = it },
-                    selectedType = selectedType, onTypeChange = { selectedType = it },
-                    isUrgent = isUrgent, onUrgentChange = { isUrgent = it },
-                    selectedTime = selectedTime, onTimeChange = { selectedTime = it },
-                    onSave = {
-                        viewModel.registerDonation(foodName, selectedType, isUrgent, selectedTime)
-                        foodName = ""
-                    }
-                )
-                ListContent(
-                    modifier = Modifier.fillMaxWidth().weight(1f),
-                    donations = donations
-                )
-            }
-        }
-    }
-}
-
-@Composable
-fun FormContent(
+fun RegisterDonationScreen(
+    viewModel: DonationViewModel,
     modifier: Modifier = Modifier,
-    foodName: String, onNameChange: (String) -> Unit,
-    selectedType: String, onTypeChange: (String) -> Unit,
-    isUrgent: Boolean, onUrgentChange: (Boolean) -> Unit,
-    selectedTime: String, onTimeChange: (String) -> Unit,
-    onSave: () -> Unit
+    windowSize: WindowSizeClass
 ) {
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        // Caja de Texto (TextField)
-        OutlinedTextField(
-            value = foodName,
-            onValueChange = onNameChange,
-            label = { Text(stringResource(R.string.hint_food_name)) },
-            modifier = Modifier.fillMaxWidth()
+    val donations by viewModel.uiState.collectAsState()
+
+    var foodName by remember { mutableStateOf("") }
+    var foodType by remember { mutableStateOf("Perishable") }
+    var quantityText by remember { mutableStateOf("") }
+    var expirationDate by remember { mutableStateOf("") }
+    var isUrgent by remember { mutableStateOf(false) }
+    var pickupTime by remember { mutableStateOf("14:00") }
+    var showTimePicker by remember { mutableStateOf(false) }
+    var showDatePicker by remember { mutableStateOf(false) }
+
+    val timeState = rememberTimePickerState(initialHour = 14, initialMinute = 0, is24Hour = true)
+    val dateState = rememberDatePickerState()
+
+    val quantity = quantityText.toIntOrNull() ?: 0
+    val isFormValid = foodName.isNotBlank() && quantity > 0 && expirationDate.isNotBlank()
+
+    if (showTimePicker) {
+        AlertDialog(
+            onDismissRequest = { showTimePicker = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    pickupTime = String.format(Locale.US, "%02d:%02d", timeState.hour, timeState.minute)
+                    showTimePicker = false
+                }) { Text(stringResource(R.string.btn_ok)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showTimePicker = false }) { Text(stringResource(R.string.btn_cancel)) }
+            },
+            text = { TimePicker(state = timeState) }
         )
-        // Botones de Radio (RadioButtons)
-        Text(stringResource(R.string.label_type), style = MaterialTheme.typography.titleSmall)
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            RadioButton(selected = (selectedType == "Perecedero"), onClick = { onTypeChange("Perecedero") })
-            Text("Perecedero", modifier = Modifier.padding(end = 16.dp))
-            RadioButton(selected = (selectedType == "No Perecedero"), onClick = { onTypeChange("No Perecedero") })
-            Text("No Perecedero")
-        }
-        // Casilla de Verificación (Checkbox)
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Checkbox(checked = isUrgent, onCheckedChange = onUrgentChange)
-            Text(stringResource(R.string.label_urgent))
-        }
+    }
 
-        // Componente Funcional de Tiempo (TimePicker Emulado por Evento Dinámico)
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Button(onClick = { onTimeChange("03:45 PM") }) {
-                Text(stringResource(R.string.btn_pick_time))
+    if (showDatePicker) {
+        DatePickerDialog(
+            onDismissRequest = { showDatePicker = false },
+            confirmButton = {
+                TextButton(
+                    enabled = dateState.selectedDateMillis != null,
+                    onClick = {
+                        dateState.selectedDateMillis?.let { expirationDate = formatDate(it) }
+                        showDatePicker = false
+                    }
+                ) { Text(stringResource(R.string.btn_ok)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDatePicker = false }) { Text(stringResource(R.string.btn_cancel)) }
             }
-            Text("Hora fijada: $selectedTime", style = MaterialTheme.typography.bodyMedium)
-        }
-
-        // Botón de Acción
-        Button(
-            onClick = onSave,
-            enabled = foodName.isNotBlank(),
-            modifier = Modifier.fillMaxWidth()
         ) {
-            Text(stringResource(R.string.btn_save))
+            DatePicker(state = dateState)
         }
     }
-}
 
-@Composable
-fun ListContent(modifier: Modifier = Modifier, donations: List<DonationItem>) {
-    Column(modifier = modifier) {
-        Text("Cola de Envío Local (Offline DB)", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 8.dp))
-        // Lista Eficiente (LazyColumn)
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(donations, key = { it.id }) { item ->
-                Card(modifier = Modifier.fillMaxWidth()) {
-                    Column(modifier = Modifier.padding(12.dp)) {
-                        Text(text = item.name, style = MaterialTheme.typography.bodyLarge)
-                        Text(text = "Tipo: ${item.type} | Hora: ${item.scheduledTime}", style = MaterialTheme.typography.bodySmall)
-                        if (item.isUrgent) {
-                            Text(text = "Prioridad: CRÍTICA", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelSmall)
-                        }
-                    }
+    LazyColumn(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                OutlinedTextField(
+                    value = foodName,
+                    onValueChange = { foodName = it },
+                    label = { Text(stringResource(R.string.hint_food_name)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                OutlinedTextField(
+                    value = quantityText,
+                    onValueChange = { input ->
+                        quantityText = input.filter { it.isDigit() }
+                    },
+                    label = { Text(stringResource(R.string.hint_quantity)) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Text(text = stringResource(R.string.label_type), style = MaterialTheme.typography.labelLarge)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(
+                        selected = foodType == "Perishable",
+                        onClick = { foodType = "Perishable" },
+                        label = { Text(stringResource(R.string.label_perishable)) }
+                    )
+                    FilterChip(
+                        selected = foodType == "Non-perishable",
+                        onClick = { foodType = "Non-perishable" },
+                        label = { Text(stringResource(R.string.label_non_perishable)) }
+                    )
                 }
+
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    OutlinedButton(onClick = { showDatePicker = true }) {
+                        Text(stringResource(R.string.btn_pick_date))
+                    }
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Text(
+                        text = if (expirationDate.isBlank()) stringResource(R.string.label_no_date)
+                        else stringResource(R.string.label_expires_on, expirationDate)
+                    )
+                }
+
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(checked = isUrgent, onCheckedChange = { isUrgent = it })
+                    Text(text = stringResource(R.string.label_urgent))
+                }
+
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    OutlinedButton(onClick = { showTimePicker = true }) {
+                        Text(stringResource(R.string.btn_pick_time))
+                    }
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Text(text = stringResource(R.string.label_time_set, pickupTime))
+                }
+
+                Button(
+                    onClick = {
+                        viewModel.registerDonation(foodName, foodType, isUrgent, pickupTime, quantity, expirationDate)
+                        foodName = ""
+                        quantityText = ""
+                        expirationDate = ""
+                        isUrgent = false
+                    },
+                    enabled = isFormValid,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(stringResource(R.string.btn_save))
+                }
+
+                HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+                Text(text = stringResource(R.string.title_local_queue), style = MaterialTheme.typography.titleMedium)
             }
+        }
+
+        items(donations, key = { it.id }) { item ->
+            DonationCard(item = item)
         }
     }
 }

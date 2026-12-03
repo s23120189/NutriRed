@@ -5,4 +5,24 @@
     <string name="label_urgent">Urgent</string>
     <string name="btn_pick_time">Pick time</string>
     <string name="btn_save">Save</string>
+    <string name="hint_quantity">Quantity</string>
+    <string name="btn_pick_date">Pick expiration date</string>
+    <string name="label_no_date">No date selected</string>
+    <string name="label_time_set">Time set: %1$s</string>
+    <string name="label_perishable">Perishable</string>
+    <string name="label_non_perishable">Non-perishable</string>
+    <string name="btn_ok">OK</string>
+    <string name="btn_cancel">Cancel</string>
+    <string name="title_local_queue">Local queue (offline DB)</string>
+    <string name="label_type_time">Type: %1$s | Time: %2$s</string>
+    <string name="label_quantity_value">Quantity: %1$d</string>
+    <string name="label_expires_on">Expires: %1$s</string>
+    <string name="label_expiring_soon">Expires in %1$d day(s)</string>
+    <string name="label_expired">Expired</string>
+    <string name="label_priority_critical">Priority: CRITICAL</string>
+    <string name="label_synced">Synced</string>
+    <string name="label_pending_sync">Pending sync</string>
+    <string name="search_by_name">Search by name</string>
+    <string name="only_urgent">Only urgent</string>
+    <string name="no_donations">No matching donations</string>
 </resources>

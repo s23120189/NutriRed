@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import com.example.nutrired.sync.SyncScheduler
 class DonationViewModel(application: Application) :
     AndroidViewModel(application) {
     private val repository = (application as NutriRedApp).repository
@@ -40,6 +41,7 @@ class DonationViewModel(application: Application) :
                 expirationDate = expirationDate
             )
             repository.saveDonationLocally(newDonation)
+            SyncScheduler.enqueue(getApplication())
         }
     }
 }

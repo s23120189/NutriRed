@@ -26,7 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.nutrired.R
-import com.example.nutrired.data.DonationItem
+import com.example.nutrired.data.model.DonationItem
 
 @Composable
 fun DonationCard(item: DonationItem, modifier: Modifier = Modifier) {
@@ -47,7 +47,7 @@ fun DonationCard(item: DonationItem, modifier: Modifier = Modifier) {
             Text(text = item.name, style = MaterialTheme.typography.titleMedium)
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = stringResource(R.string.label_type_time, item.type, item.pickupTime),
+                text = stringResource(R.string.label_type_time, item.type, item.scheduledTime),
                 style = MaterialTheme.typography.bodyMedium
             )
             Text(

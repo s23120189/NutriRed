@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -44,13 +43,15 @@ import com.example.nutrired.ui.common.DonationCard
 import com.example.nutrired.ui.common.formatDate
 import java.util.Locale
 
+enum class WindowSizeClass { COMPACT, EXPANDED }
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RegisterDonationScreen(
     viewModel: DonationViewModel,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    windowSize: WindowSizeClass
 ) {
-    val donations by viewModel.donations.collectAsState()
+    val donations by viewModel.uiState.collectAsState()
 
     var foodName by remember { mutableStateOf("") }
     var foodType by remember { mutableStateOf("Perishable") }
@@ -170,7 +171,7 @@ fun RegisterDonationScreen(
 
                 Button(
                     onClick = {
-                        viewModel.addDonation(foodName, foodType, isUrgent, pickupTime, quantity, expirationDate)
+                        viewModel.registerDonation(foodName, foodType, isUrgent, pickupTime, quantity, expirationDate)
                         foodName = ""
                         quantityText = ""
                         expirationDate = ""

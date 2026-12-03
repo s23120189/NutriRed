@@ -72,8 +72,7 @@ fun NutriNavGraph(
             modifier = Modifier.padding(innerPadding)
         ) {
             composable(Screen.Register.route) {
-                RegisterDonationScreen(viewModel = viewModel, windowSize =
-                    windowSize)
+                RegisterDonationScreen(viewModel = viewModel, windowSize = windowSize)
             }
             composable(Screen.Inventory.route) {
                 InventoryScreen(viewModel = inventoryViewModel)

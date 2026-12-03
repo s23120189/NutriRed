@@ -1,22 +1,20 @@
 package com.example.nutrired.ui.inventory
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.nutrired.data.DonationItem
-import com.example.nutrired.data.DonationRepository
+import com.example.nutrired.NutriRedApp
+import com.example.nutrired.data.model.DonationItem
 import com.example.nutrired.ui.common.daysUntil
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
-import javax.inject.Inject
 
-@HiltViewModel
-class InventoryViewModel @Inject constructor(
-    private val repository: DonationRepository
-) : ViewModel() {
+class InventoryViewModel(application: Application) : AndroidViewModel(application) {
+
+    private val repository = (application as NutriRedApp).repository
 
     private val _searchQuery = MutableStateFlow("")
     val searchQuery: StateFlow<String> = _searchQuery
@@ -29,7 +27,7 @@ class InventoryViewModel @Inject constructor(
     ) { all, query, urgent ->
         all.filter { item ->
             (query.isBlank() || item.name.contains(query, ignoreCase = true)) &&
-                (!urgent || item.isUrgent)
+                    (!urgent || item.isUrgent)
         }.sortedWith(
             compareByDescending<DonationItem> { it.isUrgent }
                 .thenBy { daysUntil(it.expirationDate) ?: Int.MAX_VALUE }
